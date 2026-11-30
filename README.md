@@ -2,21 +2,20 @@
 
 [![Validate](https://github.com/joside/ha_divera247/actions/workflows/validate.yml/badge.svg)](https://github.com/joside/ha_divera247/actions/workflows/validate.yml)
 [![Tests](https://github.com/joside/ha_divera247/actions/workflows/tests.yml/badge.svg)](https://github.com/joside/ha_divera247/actions/workflows/tests.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 
 > Inoffizielle Integration, nicht mit der DIVERA GmbH verbunden.
 
-Diese Custom Integration bindet [DIVERA 24/7](https://www.divera247.com/) in Home Assistant ein.
-Sie fragt regelmäßig den letzten Einsatz ab und stellt ihn als Sensor bereit.
+Diese Integration bindet [DIVERA 24/7](https://www.divera247.com/) in Home Assistant ein.
+Neue Einsätze kommen per WebSocket in Echtzeit an und stehen als Sensoren und als Event
+für Automationen bereit.
 
 ## Installation
 
-**Über HACS (empfohlen):** In HACS nach „Divera247 Integration“ suchen, herunterladen
-und Home Assistant neu starten.
+**Über HACS (empfohlen):** Die Integration ist im Standardkatalog von HACS. In HACS nach
+„Divera247 Integration“ suchen, herunterladen und Home Assistant neu starten. Oder direkt:
 
-Falls die Integration in HACS (noch) nicht gefunden wird: über *⋮ → Benutzerdefinierte
-Repositories* `https://github.com/joside/ha_divera247` als Typ „Integration“ hinzufügen,
-danach wie oben herunterladen.
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joside&repository=ha_divera247&category=integration)
 
 **Manuell:** Den Ordner `custom_components/ha_divera247` in dein `custom_components`-Verzeichnis
 kopieren und Home Assistant neu starten.
