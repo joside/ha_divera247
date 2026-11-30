@@ -43,11 +43,40 @@ Den Accesskey wechseln kannst du jederzeit über **⋮ → Neu konfigurieren** a
 ohne sie zu löschen. Fehlen Alarme, nimm den Einheits-Accesskey: Ein persönlicher
 Accesskey sieht nur Alarme, bei denen du selbst alarmiert wurdest.
 
+## Echtzeit per WebSocket
+
+Zusätzlich zum Abfrageintervall verbindet sich die Integration mit dem WebSocket von
+DIVERA (`wss://ws.divera247.com/ws`). Meldet DIVERA dort eine Änderung, wird der Alarm
+sofort per REST abgerufen – neue Einsätze kommen also ohne Wartezeit an. Solange die
+Verbindung steht, wird nur noch alle 5 Minuten (oder seltener, falls so eingestellt)
+zur Sicherheit abgefragt; bricht sie ab, gilt wieder das eingestellte Intervall und die
+Verbindung wird automatisch neu aufgebaut. Ob der WebSocket steht, zeigt die
+Diagnose-Entität `Push-Verbindung`.
+
+Der WebSocket ist nicht offiziell dokumentiert. Lehnt DIVERA ihn für deinen Accesskey
+ab, läuft die Integration einfach per Abfrage weiter.
+
+## Event für Automationen
+
+Bei jedem neuen Einsatz feuert die Integration das Event `ha_divera247_new_alarm`
+(nicht für den Einsatz, der beim Start schon vorhanden war). Daten: `id`, `title`,
+`text`, `address`, `latitude`, `longitude`, `priority`, `groups`, `group_names`,
+`matches_group_filter`, `date`, `entry_id`.
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: ha_divera247_new_alarm
+    event_data:
+      matches_group_filter: true
+```
+
 ## Entitäten
 
 | Entität | Inhalt |
 |---|---|
 | `sensor.divera247_letzter_einsatz` | Stichwort des letzten Einsatzes |
+| `binary_sensor.divera247_push_verbindung` | Diagnose: `verbunden`, solange der DIVERA-WebSocket steht |
 | `binary_sensor.divera247_einsatz_aktiv` | `an`, solange der letzte Einsatz offen und höchstens 60 Minuten alt ist. Fehlt ein auswertbarer Zeitstempel, gilt ein offener Einsatz als aktiv (lieber einmal zu viel als gar nicht alarmieren). |
 
 Attribute Sensor: `id`, `text`, `address`, `latitude`, `longitude`, `priority`, `closed`, `groups`, `group_names`, `date`, `ts_update`.
@@ -64,5 +93,6 @@ pytest
 ## Datenschutz
 
 Der Accesskey wird nur in der Home-Assistant-Konfiguration gespeichert und ausschließlich
-an `app.divera247.com` gesendet. Alarmtexte können personenbezogene Daten enthalten –
+an `app.divera247.com` gesendet. Der WebSocket `ws.divera247.com` erhält nur ein
+kurzlebiges Token, das die Integration dort abruft, nicht den Accesskey. Alarmtexte können personenbezogene Daten enthalten –
 überlege, wo du sie anzeigen oder ansagen lässt.

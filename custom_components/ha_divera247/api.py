@@ -8,7 +8,7 @@ from typing import Any
 
 import aiohttp
 
-from .const import API_LAST_ALARM, API_PULL_ALL
+from .const import API_JWT, API_LAST_ALARM, API_PULL_ALL
 
 REQUEST_TIMEOUT = 10
 
@@ -170,3 +170,14 @@ class DiveraClient:
         if payload.get("success") is False:
             return {}
         return parse_groups(payload)
+
+    async def async_get_jwt(self) -> str:
+        """Short-lived token that authenticates the WebSocket session."""
+        status, payload = await self._async_get_json(API_JWT)
+        data = payload.get("data") if isinstance(payload, dict) else None
+        jwt = None
+        if isinstance(data, dict):
+            jwt = data.get("jwt_ws") or data.get("jwt")
+        if status == 404 or not isinstance(jwt, str) or not jwt:
+            raise DiveraError("No WebSocket token from DIVERA 24/7")
+        return jwt

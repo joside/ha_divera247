@@ -8,6 +8,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -30,7 +31,20 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the binary sensor from a config entry."""
-    async_add_entities([DiveraActiveAlarmSensor(entry.runtime_data)])
+    coordinator = entry.runtime_data
+    async_add_entities(
+        [DiveraActiveAlarmSensor(coordinator), DiveraPushSensor(coordinator)]
+    )
+
+
+def _device_info(coordinator: DiveraCoordinator) -> DeviceInfo:
+    return DeviceInfo(
+        identifiers={(DOMAIN, coordinator.config_entry.entry_id)},
+        name="Divera247",
+        manufacturer="DIVERA GmbH",
+        entry_type=DeviceEntryType.SERVICE,
+        configuration_url="https://app.divera247.com",
+    )
 
 
 def _is_closed(value) -> bool:
@@ -65,15 +79,8 @@ class DiveraActiveAlarmSensor(CoordinatorEntity[DiveraCoordinator], BinarySensor
 
     def __init__(self, coordinator: DiveraCoordinator) -> None:
         super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_unique_id = f"{entry.entry_id}_active_alarm"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name="Divera247",
-            manufacturer="DIVERA GmbH",
-            entry_type=DeviceEntryType.SERVICE,
-            configuration_url="https://app.divera247.com",
-        )
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_active_alarm"
+        self._attr_device_info = _device_info(coordinator)
 
     @property
     def _group_filter(self) -> list[str]:
@@ -114,3 +121,25 @@ class DiveraActiveAlarmSensor(CoordinatorEntity[DiveraCoordinator], BinarySensor
             "matched_groups": self._matched_groups,
             "matched_group_names": self.coordinator.names_for(self._matched_groups),
         }
+
+
+class DiveraPushSensor(CoordinatorEntity[DiveraCoordinator], BinarySensorEntity):
+    """On while DIVERA pushes changes over the WebSocket."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "push_connected"
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: DiveraCoordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_push_connected"
+        self._attr_device_info = _device_info(coordinator)
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.push_connected

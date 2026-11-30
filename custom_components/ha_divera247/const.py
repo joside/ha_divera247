@@ -11,6 +11,19 @@ MAX_SCAN_INTERVAL = 3600
 API_BASE_URL = "https://app.divera247.com/api"
 API_LAST_ALARM = f"{API_BASE_URL}/last-alarm"
 API_PULL_ALL = f"{API_BASE_URL}/v2/pull/all"
+API_JWT = f"{API_BASE_URL}/v2/auth/jwt"
+
+# Push updates: DIVERA announces changes over a WebSocket, the data itself is
+# still fetched over REST. Polling stays on as a slower safety net.
+WS_URL = "wss://ws.divera247.com/ws"
+WS_HEARTBEAT = 25  # the server drops idle sessions after about 30 s
+WS_RECONNECT_MIN = 10
+WS_RECONNECT_MAX = 300
+WS_FALLBACK_INTERVAL = 300  # polling interval while the WebSocket is up
+WS_REFRESH_EVENTS = frozenset({"cluster-pull"})
+
+# Fired on the Home Assistant event bus when DIVERA reports a new alarm.
+EVENT_NEW_ALARM = f"{DOMAIN}_new_alarm"
 
 # An alarm counts as active for this many minutes unless it is closed earlier.
 ACTIVE_ALARM_WINDOW = 60

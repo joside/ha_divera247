@@ -59,6 +59,9 @@
     "binary_sensor": {
       "active_alarm": {
         "name": "Einsatz aktiv"
+      },
+      "push_connected": {
+        "name": "Push connection"
       }
     }
   }
